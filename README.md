@@ -34,3 +34,5 @@ Perlu PHP 8.2+, Composer, dan PostgreSQL.
 ## Catatan
 
 Menghapus kategori atau pengguna ikut menghapus transaksinya.
+
+`docs/pratinjau-buku-kas.html` adalah pratinjau satu file dengan data fiktif untuk meminta masukan. Isinya potret tampilan saat dibuat dan tidak ikut berubah bila aplikasi diperbarui.
