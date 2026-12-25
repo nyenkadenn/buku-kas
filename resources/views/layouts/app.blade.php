@@ -7,26 +7,21 @@
 <body>
 @php
     $account = auth()->user();
-    $role = ['admin' => 'Administrator', 'bendahara' => 'Bendahara', 'ketua' => 'Ketua'][$account->role] ?? 'Pengguna';
-    $initials = collect(preg_split('/\s+/u', trim($account->name)))->filter(fn ($s) => preg_match('/\p{L}/u', $s))
+    $isAdmin = $account?->role === 'admin';
+    $initials = collect(preg_split('/\s+/u', trim((string) $account?->name)))->filter(fn ($s) => preg_match('/\p{L}/u', $s))
         ->take(2)->map(fn ($s) => mb_strtoupper(mb_substr($s, 0, 1)))->implode('');
-    $mainLinks = [['Ringkasan', 'LayoutDashboard', route('dashboard'), request()->routeIs('dashboard')]];
-    if (in_array($account->role, ['admin', 'bendahara'])) {
-        $mainLinks[] = ['Pemasukan', 'ArrowDownLeft', route('transactions.index', 'pemasukan'), request()->is('transaksi/pemasukan*')];
-        $mainLinks[] = ['Pengeluaran', 'ArrowUpRight', route('transactions.index', 'pengeluaran'), request()->is('transaksi/pengeluaran*')];
-    }
-    if ($account->role === 'admin') {
-        $mainLinks[] = ['Anggaran', 'Wallet', route('anggaran.index'), request()->routeIs('anggaran.*')];
-    }
-    $mainLinks[] = ['Laporan', 'ChartColumn', route('reports.index'), request()->routeIs('reports.*')];
-    if (in_array($account->role, ['admin', 'bendahara'])) {
-        $mainLinks[] = ['Impor data', 'FileUp', route('uploads.index'), request()->routeIs('uploads.*')];
-    }
-    $navigation = ['Buku kas' => $mainLinks];
-    if ($account->role === 'admin') {
+    $navigation = ['Buku kas' => [['Ringkasan', 'LayoutDashboard', route('dashboard'), request()->routeIs('dashboard')]]];
+    if ($isAdmin) {
+        array_push($navigation['Buku kas'],
+            ['Pemasukan', 'ArrowDownLeft', route('transactions.index', 'pemasukan'), request()->is('transaksi/pemasukan*')],
+            ['Pengeluaran', 'ArrowUpRight', route('transactions.index', 'pengeluaran'), request()->is('transaksi/pengeluaran*')],
+            ['Anggaran', 'Wallet', route('anggaran.index'), request()->routeIs('anggaran.*')],
+            ['Laporan', 'ChartColumn', route('reports.index'), request()->routeIs('reports.*')],
+            ['Impor data', 'FileUp', route('uploads.index'), request()->routeIs('uploads.*')],
+        );
         $navigation['Administrasi'] = [
             ['Kategori', 'Tags', route('kategori.index'), request()->routeIs('kategori.*')],
-            ['Pengguna', 'Users', route('pengguna.index'), request()->routeIs('pengguna.*')],
+            ['Admin', 'Users', route('pengguna.index'), request()->routeIs('pengguna.*')],
         ];
     }
 @endphp
@@ -55,6 +50,7 @@
             @endforeach
         </nav>
         <div class="side-foot">
+            @if($isAdmin)
             <a href="{{ route('profile.index') }}" title="Profil saya" aria-label="Profil saya" class="nav-link" @if(request()->routeIs('profile.*')) aria-current="page" @endif>
                 <svg class="icon"><use href="#i-Settings"/></svg><span>Profil saya</span>
             </a>
@@ -62,6 +58,11 @@
                 @csrf
                 <button class="nav-link signout" aria-label="Keluar" title="Keluar"><svg class="icon"><use href="#i-LogOut"/></svg><span>Keluar</span></button>
             </form>
+            @else
+            <a href="{{ route('login') }}" title="Masuk admin" aria-label="Masuk admin" class="nav-link">
+                <svg class="icon"><use href="#i-LockKeyhole"/></svg><span>Masuk admin</span>
+            </a>
+            @endif
         </div>
     </aside>
     <div class="work">
@@ -72,18 +73,22 @@
             <div class="identity"><span>{{ config('buku.nama') }}</span><strong>{{ config('buku.organisasi') }}</strong></div>
             <div class="bar-right">
                 <div class="date"><svg class="icon"><use href="#i-CalendarDays"/></svg>{{ now()->translatedFormat('l, j F Y') }}</div>
+                @if($isAdmin)
                 <details class="account" data-menu>
                     <summary aria-label="Menu akun">
                         <span class="avatar">{{ $initials }}</span>
-                        <span class="account-name"><strong>{{ $account->name }}</strong><small>{{ $role }}</small></span>
+                        <span class="account-name"><strong>{{ $account->name }}</strong><small>Admin</small></span>
                         <svg class="icon caret"><use href="#i-ChevronDown"/></svg>
                     </summary>
                     <div class="pop">
-                        <div class="pop-label"><strong>{{ $account->name }}</strong><small>{{ $role }}</small></div>
+                        <div class="pop-label"><strong>{{ $account->name }}</strong><small>Admin</small></div>
                         <a href="{{ route('profile.index') }}"><svg class="icon"><use href="#i-UserRound"/></svg>Profil saya</a>
                         <button type="submit" form="logout"><svg class="icon"><use href="#i-LogOut"/></svg>Keluar</button>
                     </div>
                 </details>
+                @else
+                <a class="btn" href="{{ route('login') }}"><svg class="icon"><use href="#i-LockKeyhole"/></svg>Masuk</a>
+                @endif
             </div>
         </header>
         <main class="content" id="content">

@@ -1,7 +1,7 @@
 # Buku Kas Sekaa Teruna Tunas Harapan, Pingled
 
 Aplikasi kas berbasis web (Laravel 12, PostgreSQL, Vercel): catat pemasukan dan pengeluaran, anggaran, impor Excel/CSV, laporan, dan cetak PDF.
-Peran: admin, bendahara, ketua (hanya melihat ringkasan dan laporan).
+Halaman ringkasan terbuka untuk umum (termasuk saldo dan 5 transaksi terbaru). Semua halaman lain hanya untuk admin yang masuk.
 
 ## Memasang di Vercel
 
@@ -15,7 +15,7 @@ Peran: admin, bendahara, ketua (hanya melihat ringkasan dan laporan).
 | `DB_DATABASE` | `postgres` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | akun admin pertama, minimal 8 karakter |
 
-3. Deploy dan masuk dengan akun admin itu. Lalu hapus `ADMIN_PASSWORD` dari Vercel. Akun lain dibuat dari menu Pengguna.
+3. Deploy dan masuk dengan akun admin itu. Lalu hapus `ADMIN_PASSWORD` dari Vercel. Akun lain dibuat dari menu Admin.
 
 Nama dan tempat sudah terisi; bisa diganti lewat `APP_NAME`, `ORG_NAME`, `ORG_CITY`.
 

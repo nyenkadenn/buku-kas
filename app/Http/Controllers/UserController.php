@@ -22,7 +22,6 @@ class UserController extends Controller
             'username' => 'required|string|max:50|unique:users',
             'email' => 'required|email|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:admin,bendahara,ketua',
         ]);
 
         User::create([
@@ -30,7 +29,7 @@ class UserController extends Controller
             'username' => strtolower(trim($request->username)),
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => 'admin',
         ]);
 
         return back()->with('success', 'Pengguna baru berhasil didaftarkan.');
@@ -43,7 +42,6 @@ class UserController extends Controller
             'name' => 'required|string|max:100',
             'username' => 'required|string|max:50|unique:users,username,' . $pengguna->id,
             'email' => 'required|email|unique:users,email,' . $pengguna->id,
-            'role' => 'required|in:admin,bendahara,ketua',
             'password' => 'nullable|string|min:8',
         ]);
 
@@ -51,7 +49,7 @@ class UserController extends Controller
             'name' => $request->name,
             'username' => strtolower(trim($request->username)),
             'email' => $request->email,
-            'role' => $request->role,
+            'role' => 'admin',
         ];
 
         if ($request->filled('password')) {

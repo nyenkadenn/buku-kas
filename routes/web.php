@@ -28,14 +28,16 @@ Route::get('/aset/{file}', function (string $file) {
 
 Route::get('/favicon.ico', fn () => redirect()->route('aset', 'logo.png'));
 
-Route::get('/', fn() => redirect()->route('login'));
+// Terbuka untuk umum, hanya untuk dilihat.
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::redirect('/dashboard', '/');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// Semua halaman lain hanya untuk admin.
+Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/cetak', [ReportController::class, 'print'])->name('reports.print');
     Route::get('/laporan/export-csv', [ReportController::class, 'exportCsv'])->name('reports.csv');
@@ -45,24 +47,20 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-    Route::middleware(['role:admin,bendahara'])->group(function () {
-        Route::get('/transaksi/{type}', [TransactionController::class, 'index'])->name('transactions.index');
-        Route::post('/transaksi/{type}', [TransactionController::class, 'store'])->name('transactions.store');
-        Route::put('/transaksi/item/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
-        Route::delete('/transaksi/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+    Route::get('/transaksi/{type}', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::post('/transaksi/{type}', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::put('/transaksi/item/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::delete('/transaksi/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 
-        // Fitur Upload & Baca File Keuangan di Navbar
-        Route::get('/upload-keuangan', [FinancialUploadController::class, 'index'])->name('uploads.index');
-        Route::get('/upload-keuangan/template', [FinancialUploadController::class, 'downloadTemplate'])->name('uploads.template');
-        Route::post('/upload-keuangan', [FinancialUploadController::class, 'store'])->name('uploads.store');
-        Route::post('/upload-keuangan/chunk', [FinancialUploadController::class, 'storeChunk'])->name('uploads.chunk');
-        Route::post('/upload-keuangan/{upload}/impor', [FinancialUploadController::class, 'importToTransactions'])->name('uploads.import');
-        Route::delete('/upload-keuangan/{upload}', [FinancialUploadController::class, 'destroy'])->name('uploads.destroy');
-    });
+    // Fitur Upload & Baca File Keuangan di Navbar
+    Route::get('/upload-keuangan', [FinancialUploadController::class, 'index'])->name('uploads.index');
+    Route::get('/upload-keuangan/template', [FinancialUploadController::class, 'downloadTemplate'])->name('uploads.template');
+    Route::post('/upload-keuangan', [FinancialUploadController::class, 'store'])->name('uploads.store');
+    Route::post('/upload-keuangan/chunk', [FinancialUploadController::class, 'storeChunk'])->name('uploads.chunk');
+    Route::post('/upload-keuangan/{upload}/impor', [FinancialUploadController::class, 'importToTransactions'])->name('uploads.import');
+    Route::delete('/upload-keuangan/{upload}', [FinancialUploadController::class, 'destroy'])->name('uploads.destroy');
 
-    Route::middleware(['role:admin'])->group(function () {
-        Route::resource('kategori', CategoryController::class)->except(['create', 'show', 'edit']);
-        Route::resource('anggaran', BudgetController::class)->except(['create', 'show', 'edit']);
-        Route::resource('pengguna', UserController::class)->except(['create', 'show', 'edit']);
-    });
+    Route::resource('kategori', CategoryController::class)->except(['create', 'show', 'edit']);
+    Route::resource('anggaran', BudgetController::class)->except(['create', 'show', 'edit']);
+    Route::resource('pengguna', UserController::class)->except(['create', 'show', 'edit']);
 });

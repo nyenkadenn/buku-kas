@@ -12,7 +12,6 @@
             <label class="field">Nama lengkap<input name="name" maxlength="100" value="{{ old('name', $user->name) }}" autocomplete="name" required></label>
             <label class="field">Nama pengguna<input name="username" maxlength="50" value="{{ old('username', $user->username) }}" autocomplete="username" autocapitalize="none" required></label>
             <label class="field">Alamat email<input type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" required></label>
-            <label class="field">Peran<input disabled value="{{ $user->role === 'admin' ? 'Administrator' : ucwords(str_replace('_', ' ', $user->role)) }}"></label>
             <div class="actions"><button class="btn primary">Simpan perubahan</button></div>
         </form>
     </section>

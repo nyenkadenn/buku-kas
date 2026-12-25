@@ -14,8 +14,8 @@
     </section>
     <section class="login-main">
         <div class="login-box">
-            <h2>Masuk ke buku kas</h2>
-            <p class="muted">Gunakan akun yang diberikan administrator.</p>
+            <h2>Masuk sebagai admin</h2>
+            <p class="muted">Khusus pengurus yang mengelola kas.</p>
             @include('partials.alerts')
             <form action="{{ route('login') }}" method="post" class="form-stack">
                 @csrf
@@ -25,7 +25,7 @@
                 @include('partials.password', ['label' => 'Kata sandi', 'name' => 'password', 'autocomplete' => 'current-password'])
                 <button class="btn primary">Masuk</button>
             </form>
-            <p class="login-help">Lupa kata sandi? Hubungi administrator.</p>
+            <p class="login-help"><a class="text-link" href="{{ route('dashboard') }}">Kembali ke ringkasan kas</a></p>
         </div>
     </section>
 </main>

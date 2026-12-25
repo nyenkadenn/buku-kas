@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class ReportController extends Controller
@@ -92,9 +91,6 @@ class ReportController extends Controller
         $saldoAwal = $filtered ? 0.0 : Transaction::saldoSebelum($startDate);
         $saldo = $saldoAwal + $totalPemasukan - $totalPengeluaran;
 
-        $ketuaUser = User::where('role', 'ketua')->first();
-        $bendaharaUser = User::where('role', 'bendahara')->first();
-
         return view('reports.print', compact(
             'transactions',
             'totalPemasukan',
@@ -103,9 +99,7 @@ class ReportController extends Controller
             'saldoAwal',
             'filtered',
             'startDate',
-            'endDate',
-            'ketuaUser',
-            'bendaharaUser'
+            'endDate'
         ));
     }
 

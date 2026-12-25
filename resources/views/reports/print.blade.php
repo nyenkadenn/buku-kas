@@ -112,11 +112,11 @@
         <tr>
             <td>
                 Mengetahui,<br><strong>Ketua</strong><br><br><br><br><br>
-                <strong><u>( {{ $ketuaUser->name ?? '........................' }} )</u></strong>
+                <strong>( ........................ )</strong>
             </td>
             <td>
                 {{ config('buku.kota') ? config('buku.kota').', ' : '' }}{{ now()->translatedFormat('d F Y') }}<br><strong>Bendahara</strong><br><br><br><br><br>
-                <strong><u>( {{ $bendaharaUser->name ?? auth()->user()->name }} )</u></strong>
+                <strong>( ........................ )</strong>
             </td>
         </tr>
     </table>

@@ -12,7 +12,7 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $today = now()->startOfDay();
-        $canWrite = in_array($request->user()->role, ['admin', 'bendahara'], true);
+        $canWrite = $request->user()?->role === 'admin';
         $categories = $canWrite ? Category::orderBy('name')->get() : collect();
 
         // Ringkasan dan komposisi mengikuti tahun buku berjalan; tahun sebelumnya masuk sebagai sisa.

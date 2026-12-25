@@ -23,11 +23,9 @@ class DatabaseSeeder extends Seeder
         if (strlen($sandi) < 8) {
             throw new \RuntimeException('Isi ADMIN_PASSWORD (minimal 8 karakter) di .env lebih dulu.');
         }
-        foreach (['admin' => 'Administrator', 'bendahara' => 'Bendahara Contoh', 'ketua' => 'Ketua Contoh'] as $peran => $nama) {
-            $users[$peran] = User::firstOrCreate(['username' => $peran], [
-                'name' => $nama, 'email' => $peran . '@contoh.test', 'password' => Hash::make($sandi), 'role' => $peran,
-            ]);
-        }
+        $admin = User::firstOrCreate(['username' => 'admin'], [
+            'name' => 'Administrator', 'email' => 'admin@contoh.test', 'password' => Hash::make($sandi), 'role' => 'admin',
+        ]);
 
         $rutin = [
             [2, 'pemasukan', 'Iuran', 'Iuran bulanan anggota', 4200000],
@@ -47,7 +45,7 @@ class DatabaseSeeder extends Seeder
                 }
                 $kat = Category::firstOrCreate(['name' => $kategori, 'type' => $jenis]);
                 Transaction::create([
-                    'user_id' => $users['bendahara']->id, 'category_id' => $kat->id, 'type' => $jenis,
+                    'user_id' => $admin->id, 'category_id' => $kat->id, 'type' => $jenis,
                     'amount' => round($dasar * $faktor[($i + $hari) % 6] / 100, -3),
                     'transaction_date' => $tanggal->toDateString(), 'description' => $ket,
                 ]);

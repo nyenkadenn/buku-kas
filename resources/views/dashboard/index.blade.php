@@ -4,8 +4,6 @@
 @section('page_actions')
     @if($canWrite)
         <button class="btn primary" data-open="transaction-create"><svg class="icon"><use href="#i-Plus"/></svg>Catat transaksi</button>
-    @else
-        <a class="btn primary" href="{{ route('reports.index') }}"><svg class="icon"><use href="#i-FileText"/></svg>Buka laporan</a>
     @endif
 @endsection
 
@@ -86,7 +84,9 @@
     <section class="panel records">
         <div class="panel-head">
             <h2>Transaksi terbaru</h2>
+            @if($canWrite)
             <a class="text-link" href="{{ route('reports.index', ['start_date' => $dateRange->first_date, 'end_date' => $dateRange->last_date]) }}">Lihat semua</a>
+            @endif
         </div>
         <div class="table-scroll">
             <table class="latest">
