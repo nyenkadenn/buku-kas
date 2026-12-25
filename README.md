@@ -10,7 +10,7 @@ Halaman ringkasan terbuka untuk umum (termasuk saldo dan 5 transaksi terbaru). S
 
 | Nama | Isi |
 |---|---|
-| `APP_KEY` | hasil `php artisan key:generate --show` |
+| `APP_KEY` | minimal 32 huruf/angka acak, jangan diganti setelah dipakai |
 | `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD` | dari Supabase > Connect > Transaction pooler |
 | `DB_DATABASE` | `postgres` |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | akun admin pertama, minimal 8 karakter |

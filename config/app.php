@@ -1,5 +1,11 @@
 <?php
 
+// APP_KEY boleh diketik bebas asal minimal 32 karakter; selain format baku, diringkas menjadi 32 byte.
+$kunci = trim((string) env('APP_KEY'));
+if (!str_starts_with($kunci, 'base64:') && strlen($kunci) > 32) {
+    $kunci = hash('sha256', $kunci, true);
+}
+
 return [
     'name' => env('APP_NAME', 'Buku Kas'),
     'env' => env('APP_ENV', 'production'),
@@ -8,7 +14,7 @@ return [
     'timezone' => 'Asia/Jakarta',
     'locale' => 'id',
     'fallback_locale' => 'en',
-    'key' => env('APP_KEY'),
+    'key' => $kunci,
     'cipher' => 'AES-256-CBC',
     'providers' => [
         Illuminate\Auth\AuthServiceProvider::class,
