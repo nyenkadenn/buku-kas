@@ -1,0 +1,33 @@
+@extends('layouts.app')
+@section('page_title', 'Profil saya')
+@section('content')
+<div class="profile-grid">
+    <section class="panel">
+        <div class="panel-head">
+            <div class="row-title"><span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span><h2>Informasi akun</h2></div>
+        </div>
+        <form action="{{ route('profile.update') }}" method="post" class="form-stack">
+            @csrf
+            @method('PUT')
+            <label class="field">Nama lengkap<input name="name" maxlength="100" value="{{ old('name', $user->name) }}" autocomplete="name" required></label>
+            <label class="field">Nama pengguna<input name="username" maxlength="50" value="{{ old('username', $user->username) }}" autocomplete="username" autocapitalize="none" required></label>
+            <label class="field">Alamat email<input type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" required></label>
+            <label class="field">Peran<input disabled value="{{ $user->role === 'admin' ? 'Administrator' : ucwords(str_replace('_', ' ', $user->role)) }}"></label>
+            <div class="actions"><button class="btn primary">Simpan perubahan</button></div>
+        </form>
+    </section>
+    <section class="panel">
+        <div class="panel-head">
+            <div class="row-title"><span class="avatar"><svg class="icon"><use href="#i-LockKeyhole"/></svg></span><h2>Ganti kata sandi</h2></div>
+        </div>
+        <form action="{{ route('profile.password') }}" method="post" class="form-stack">
+            @csrf
+            @method('PUT')
+            @include('partials.password', ['name' => 'current_password', 'label' => 'Kata sandi saat ini', 'autocomplete' => 'current-password'])
+            @include('partials.password', ['name' => 'password', 'label' => 'Kata sandi baru', 'placeholder' => 'Minimal 8 karakter'])
+            @include('partials.password', ['name' => 'password_confirmation', 'label' => 'Konfirmasi kata sandi baru', 'placeholder' => 'Ulangi kata sandi baru'])
+            <div class="actions"><button class="btn primary">Ganti kata sandi</button></div>
+        </form>
+    </section>
+</div>
+@endsection

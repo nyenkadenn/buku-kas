@@ -1,0 +1,66 @@
+@extends('layouts.app')
+@section('page_title', ucfirst($type))
+@section('page_actions')
+    <button class="btn primary" data-open="transaction-create"><svg class="icon"><use href="#i-Plus"/></svg>Tambah {{ $type }}</button>
+@endsection
+@section('content')
+<div class="stack">
+    <form action="{{ route('transactions.index', $type) }}" method="get" class="panel filters foldable {{ request()->hasAny(['start_date', 'end_date', 'category_id', 'q']) ? 'open' : '' }}" data-dates>
+        <button type="button" class="fold-toggle" data-fold aria-expanded="{{ request()->hasAny(['start_date', 'end_date', 'category_id', 'q']) ? 'true' : 'false' }}"><svg class="icon"><use href="#i-ListFilter"/></svg>Cari dan saring<svg class="icon caret"><use href="#i-ChevronDown"/></svg></button>
+        <label class="field">Dari tanggal<input type="date" name="start_date" value="{{ request('start_date') }}"></label>
+        <label class="field">Sampai tanggal<input type="date" name="end_date" value="{{ request('end_date') }}"></label>
+        <label class="field">Kategori
+            <select name="category_id">
+                <option value="">Semua kategori</option>
+                @foreach($categories as $cat)
+                    <option value="{{ $cat->id }}" @selected(request('category_id') == $cat->id)>{{ $cat->name }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="field">Keterangan<input type="search" name="q" placeholder="Cari transaksi" value="{{ request('q') }}"></label>
+        <div class="actions">
+            <button class="btn primary"><svg class="icon"><use href="#i-ListFilter"/></svg>Terapkan</button>
+            <a class="btn" href="{{ route('transactions.index', $type) }}" title="Hapus filter" aria-label="Hapus filter"><svg class="icon"><use href="#i-RotateCcw"/></svg></a>
+        </div>
+    </form>
+    <section class="panel records {{ $type }}">
+        <div class="panel-head">
+            <h2>Daftar {{ $type }} <small class="count">{{ $transactions->total() }} transaksi</small></h2>
+            <div class="filtered-total"><span>Total {{ $type }}</span><strong class="sum">Rp {{ number_format($totalNominal, 0, ',', '.') }}</strong></div>
+        </div>
+        <div class="table-scroll">
+            <table class="responsive entries">
+                <thead><tr><th>No.</th><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Petugas</th><th class="num">Nominal</th><th>Aksi</th></tr></thead>
+                <tbody>
+                @forelse($transactions as $i => $t)
+                    <tr>
+                        <td class="row-index">{{ $transactions->firstItem()+$i }}</td>
+                        <td class="nowrap when" data-label="Tanggal">{{ \Carbon\Carbon::parse($t->transaction_date)->translatedFormat('j M Y') }}</td>
+                        <td class="lead">
+                            <strong>{{ $t->judul }}</strong>
+                            @if($t->rincian)<small>{{ $t->rincian }}</small>@endif
+                        </td>
+                        <td class="cat" data-label="Kategori">{{ $t->category->name ?? 'Tanpa kategori' }}</td>
+                        <td class="wide-only" data-label="Petugas">{{ $t->user->name ?? 'Tidak tersedia' }}</td>
+                        <td class="num sum money" data-label="Nominal">Rp {{ number_format($t->amount, 0, ',', '.') }}</td>
+                        <td class="manage">
+                            @include('partials.controls', [
+                                'modal' => 'transaction-edit', 'label' => $t->description,
+                                'fields' => $t->only(['transaction_date', 'category_id', 'amount', 'description']),
+                                'update' => route('transactions.update', $t->id), 'destroy' => route('transactions.destroy', $t->id),
+                                'warning' => 'Hapus transaksi “'.$t->description.'”? Jumlah ini akan dihapus dari buku kas.',
+                            ])
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="empty">Tidak ada {{ $type }} yang sesuai.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+        @include('partials.pager', ['items' => $transactions])
+    </section>
+</div>
+@include('partials.transaction', ['editing' => false])
+@include('partials.transaction', ['editing' => true])
+@endsection
